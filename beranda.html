@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+            /* Mencegah pull-to-refresh pada mobile yang mengganggu app feel */
+            overscroll-behavior-y: none; 
+        }
+        /* Sembunyikan scrollbar tapi tetap bisa scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 12px; /* Lebih besar untuk sentuhan jari */
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 12px;
+            background-color: white;
+            border: 1px solid #f3f4f6;
+        }
+        .sidebar-item:active {
+            background-color: #e5e7eb;
+            transform: scale(0.98);
+        }
+        .sidebar-item.active-chat {
+            background-color: #ffedd5;
+            border-left: 4px solid #f97316;
+            border-color: #ffedd5;
+        }
+        .profile-img {
+            width: 40px; /* Sedikit lebih besar di mobile */
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-right: 12px;
+            border: 2px solid #f97316;
+            flex-shrink: 0;
+        }
+        .shadow-main {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+        }
+        /* Animasi Transisi Halaman */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Bottom Nav Style */
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 10px;
+            padding: 8px 0;
+        }
+        .bottom-nav-item.active {
+            color: #ea580c; /* orange-600 */
+            font-weight: 600;
+        }
+        .bottom-nav-item svg {
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen flex flex-col overflow-hidden">
+<main class="flex flex-1 overflow-hidden relative bg-gray-50 pb-[60px] md:pb-0">
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" class="flex-1 flex flex-col h-full relative">
+        <header class="bg-white shadow-sm px-6 py-3 hidden md:flex justify-between items-center z-20 relative">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 7v5l3 3"></path></svg>
+                    <span class="font-bold">Smart Traffic Finder</span>
+                </div>
+                <nav>
+                    <a href="beranda.html" onclick="switchTab('beranda'); return false;" id="desktop-nav-beranda" class="text-orange-600 font-bold text-sm transition-colors mr-4">Beranda</a>
+                    <a href="laporan.html" onclick="switchTab('laporan'); return false;" id="desktop-nav-laporan" class="text-gray-500 hover:text-orange-600 font-medium text-sm transition-colors mr-4">Laporan</a>
+                    <a href="chat.html" onclick="switchTab('chat'); return false;" id="desktop-nav-laporan" class="text-gray-500 hover:text-orange-600 font-medium text-sm transition-colors mr-4">Chat</a>
+                </nav>
+            </div>
+            
+            <a href="Profile.html" onclick="switchTab('profil'); return false;" class="flex items-center space-x-4 group hover:bg-gray-50 p-2 rounded-lg transition">
+                <span id="desktop-nav-profil-text" class="text-sm font-medium text-gray-600 group-hover:text-orange-600">Halo, NB </span>
+                <img src="https://placehold.co/32x32/f97316/ffffff?text=A" class="w-8 h-8 rounded-full border border-gray-200 group-hover:border-orange-400">
+            </a>
+        </header>
+
+        <div class="flex-1 flex flex-col h-full overflow-hidden relative w-full">
+
+                <!-- 1. View Beranda -->
+                <div id="view-beranda" class="flex-1 overflow-y-auto p-4 pb-20 md:p-6 fade-in">
+                    <div class="flex justify-between items-center mb-6 md:hidden">
+                        <h1 class="text-2xl font-bold text-gray-800">Beranda</h1>
+                        <button onclick="handleLogout()" class="text-red-500 text-sm font-medium">Keluar</button>
+                    </div>
+
+                    <!-- Status Card -->
+                    <div class="bg-orange-600 rounded-2xl p-5 text-white shadow-lg mb-6 relative overflow-hidden">
+                        <div class="relative z-10">
+                            <p class="text-orange-100 text-sm font-medium mb-1">Status Kota</p>
+                            <h2 class="text-3xl font-bold mb-2">Lancar Jaya 🟢</h2>
+                            <p class="text-sm opacity-90">Kecepatan rata-rata 45 km/jam. Tetap hati-hati!</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Insiden Terkini</h3>
+                    <div class="space-y-4">
+                        <!-- Card Insiden -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4">
+                            <div class="flex-shrink-0 w-16 h-16 bg-amber-300 rounded-lg items-center justify-center flex flex-col p-40">Gambar</div>
+                            <div class="flex-shrink-0 w-16 h-16 bg-red-100 rounded-lg flex flex-col items-center justify-center text-red-600 font-bold">
+                                <span class="text-lg">12</span>
+                                <span class="text-[10px]">JAN</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Kecelakaan Buah Batu</h4>
+                                <p class="text-xs text-gray-500 mb-2">2.5 km dari lokasi Anda</p>
+                                <p class="text-sm text-gray-600 line-clamp-2">Tabrakan beruntun 3 mobil, harap hindari jalur kanan.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4">
+                            <div class="flex-shrink-0 w-16 h-16 bg-gray-300 rounded-lg items-center justify-center flex flex-col p-40">Gambar</div>
+                            <div class="flex-shrink-0 w-16 h-16 bg-yellow-100 rounded-lg flex flex-col items-center justify-center text-yellow-600 font-bold">
+                                <span class="text-lg">12</span>
+                                <span class="text-[10px]">JAN</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Lampu Merah Mati</h4>
+                                <p class="text-xs text-gray-500 mb-2">1.0 km - Simpang Lima</p>
+                                <p class="text-sm text-gray-600 line-clamp-2">Lampu lalu lintas mati total, polisi sedang mengatur.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    </div>
+    
+    <!-- Bottom Navigation for Mobile -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around md:hidden pb-safe">
+        <a href="beranda.html" onclick="switchTab('beranda'); return false;" class="bottom-nav-item active" id="mobile-nav-beranda">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+            Beranda
+        </a>
+        <a href="laporan.html" onclick="switchTab('laporan'); return false;" class="bottom-nav-item" id="mobile-nav-laporan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            Laporan
+        </a>
+        <a href="chat.html" onclick="switchTab('laporan'); return false;" class="bottom-nav-item" id="mobile-nav-laporan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            Chat
+        </a>
+        <a href="Profile.html" onclick="switchTab('Profile.html'); return false;" class="bottom-nav-item" id="mobile-nav-profil">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profil
+        </a>
+    </nav>
+
+    
+</main>
+</body>
+</html>
